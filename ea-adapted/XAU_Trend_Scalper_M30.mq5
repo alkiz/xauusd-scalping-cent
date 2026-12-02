@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.40"
+#property version   "1.01"
 #property description "Trend scalper M30-H1 intraday, modal $100 - H1 EMA trend, M30 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
