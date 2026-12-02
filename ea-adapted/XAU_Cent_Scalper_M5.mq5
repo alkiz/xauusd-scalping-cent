@@ -205,8 +205,8 @@ void LoadNewsEvents()
    newsRedCount = 0;
    MqlDateTime dt;
    TimeToStruct(TimeCurrent(), dt);
-   datetime dayStart = TimeCurrent() - (dt.hour * 3600 + dt.min * 60 + dt.sec);
-   datetime dayEnd   = dayStart + 86400 + InpNewsMinsBefore * 60;
+   datetime dayStart = (datetime)(TimeCurrent() - (dt.hour * 3600 + dt.min * 60 + dt.sec));
+   datetime dayEnd   = (datetime)(dayStart + 86400 + InpNewsMinsBefore * 60);
    MqlCalendarValue values[];
    if(!CalendarValueHistory(values, dayStart, dayEnd)) return;
    int total = ArraySize(values);
@@ -345,8 +345,8 @@ void DetectPositionClosed()
    if(glTicket == 0 || PositionSelectByTicket(glTicket)) return;
    double netPnL = 0;
    bool   found  = false;
-   datetime from = (glOpenTime > 0) ? glOpenTime - 60 : TimeCurrent() - 86400;
-   if(HistorySelect(from, TimeCurrent() + 1))
+   datetime from = (datetime)((glOpenTime > 0) ? glOpenTime - 60 : TimeCurrent() - 86400);
+   if(HistorySelect(from, (datetime)(TimeCurrent() + 1)))
    {
       int total = HistoryDealsTotal();
       for(int i = total - 1; i >= 0; i--)
@@ -364,7 +364,7 @@ void DetectPositionClosed()
    }
    if(found && netPnL < 0 && InpCooldownMins > 0)
    {
-      glLossCooldownUntil = TimeCurrent() + (long)InpCooldownMins * 60;
+      glLossCooldownUntil = (datetime)(TimeCurrent() + (long)InpCooldownMins * 60);
       Print("Trade rugi (", DoubleToString(netPnL, 2), ") - jeda entry sampai ",
             TimeToString(glLossCooldownUntil, TIME_DATE|TIME_MINUTES));
    }
