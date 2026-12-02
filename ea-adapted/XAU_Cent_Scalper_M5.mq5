@@ -7,8 +7,9 @@
 //|  File ini DITULIS ULANG dari dokumentasi/kode asli yang dibaca    |
 //|  (read-only). BUKAN copy-paste penuh file asli.                    |
 //|                                                                    |
-//|  ⚠️  BELUM DIKOMPILASI, BELUM DI-BACKTEST, BELUM DIUJI DEMO.      |
-//|  JANGAN PASANG DI AKUN REAL. Ikuti PANDUAN_BACKTEST.md dulu.       |
+//|  ✅  DIKOMPILASI BERSIH 2026-12-02 10:10 WIB: 0 errors, 0 warnings.  |
+//|  BELUM DI-BACKTEST, BELUM DIUJI DEMO. JANGAN PASANG DI AKUN REAL.  |
+//|  Ikuti PANDUAN_BACKTEST.md dulu.                                  |
 //|  Logika inti dipertahankan (Z-Score mean reversion, cost gate,     |
 //|  filter berita/sesi, 1 posisi, tanpa martingale/grid).             |
 //|  Yang diubah: timeframe M1 -> M5, SL $8 -> $2, TP -> $4,            |
