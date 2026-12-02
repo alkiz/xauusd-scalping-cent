@@ -21,7 +21,7 @@
 #property strict
 #property copyright "Original (c) 2026 n30dyn4m1c (MIT). Adaptation (c) 2026 alkiz (MIT)."
 #property link      "https://github.com/n30dyn4m1c/gold-pro-scalper"
-#property version   "1.00-cent-adapted"
+#property version   "1.00"
 #property description "N30 TickRobust diadaptasi untuk Valetax Cent $10 - M5, lot 0.05, SL $2, TP $4. DEMO DULU."
 
 //--- Inputs: Strategy (adaptasi Cent $10)
