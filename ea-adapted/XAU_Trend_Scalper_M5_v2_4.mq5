@@ -31,7 +31,7 @@ input string InpTradeSymbol      = "";      // Simbol: KOSONG = pakai simbol cha
 input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
-input double InpTPPoints        = 600;     // TP $6,00 (point 0,01 -> 600 poin)
+input double InpTPPoints        = 500;    // v2.4: TP $5,00     // TP $6,00 (point 0,01 -> 600 poin)
 input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
 input int    InpMaxTradesPerDay = 3;       // Max 3 trade per hari
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
