@@ -7,13 +7,13 @@
 //|  v2 = trend-following, SAMA dengan strategi manual di repo ini:     |
 //|       M15 tentukan arah, M5 pullback ke EMA 20, RSI konfirmasi.     |
 //|                                                                    |
-//|  Modal: $100 (Cent atau Standard demo — lihat InpFixedLot di bawah) |
-//|  Lot default 0,33 Cent: $0,33 per $1 gerakan emas.                  |
-//|    SL $3  -> rugi $0,99  = ~1% dari $100                            |
-//|    TP $6  -> untung $1,98 = ~2% dari $100 (RR 1:2)                  |
-//|  Kalau akun STANDARD $100, ubah InpFixedLot jadi 0,01:              |
-//|    SL $3  -> rugi $3,00  = 3%  |  TP $6 -> untung $6,00             |
-//|    (Standard 0,01 lot = $1 per $1 gerakan — lot terkecil yang ada)  |
+//|  Modal: $100 AKUN STANDARD (dikonfirmasi ALKiZ 2 Des 15:04 WIB)     |
+//|  Lot tetap 0,01 Standard: $1 per $1 gerakan emas.                    |
+//|    SL $3  -> rugi $3,00  = 3% dari $100 (lot terkecil yang ada)      |
+//|    TP $6  -> untung $6,00 = 6% dari $100 (RR 1:2)                    |
+//|  Batas rugi harian 6% = $6 (2x loss), max 3 trade/hari.              |
+//|  (Versi Cent $100 pakai lot 0,33 — lihat git history sebelum commit  |
+//|   penyesuaian Standard ini.)                                         |
 //|                                                                    |
 //|  ⚠️  BELUM DIKOMPILASI, BELUM DI-BACKTEST, BELUM DIUJI DEMO.      |
 //|  JANGAN PASANG DI AKUN REAL. Compile dulu (harus 0 errors),         |
@@ -25,11 +25,11 @@
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
-input double InpFixedLot        = 0.33;    // Lot TETAP. Cent $100 = 0,33. Standard $100 = 0,01.
-input double InpRiskPct         = 1.0;     // Target risiko % (info saja — lot di atas yang menentukan)
+input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
+input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
 input double InpTPPoints        = 600;     // TP $6,00 (point 0,01 -> 600 poin)
-input double InpMaxDailyLossPct = 3.0;     // Batas rugi harian 3% = $3,00 di modal $100
+input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
 input int    InpMaxTradesPerDay = 3;       // Max 3 trade per hari
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 
