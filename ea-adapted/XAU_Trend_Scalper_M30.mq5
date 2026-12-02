@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "1.01"
+#property version   "1.02"
 #property description "Trend scalper M30-H1 intraday, modal $100 - H1 EMA trend, M30 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -53,7 +53,7 @@ input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — 
 input int    InpStartHour       = 0;       // Sesi 24 jam: mulai 00:00 jam server
 input int    InpEndHour         = 24;      // Sesi 24 jam: selesai 24:00 jam server
 input int    InpFridayCloseHour = 18;      // Jumat: tutup posisi & berhenti di jam ini
-input double InpMaxSpreadPts    = 35.0;    // Spread max $0,35 (35 poin) — permintaan ALKiZ 2 Des 18:56 WIB
+input double InpMaxSpreadPts    = 100.0;   // Spread max $1,00 (100 poin) — naik dari $0,35, ikut saran Momo 2 Des 19:48 WIB (spread demo Valetax ~$0,50-$1,00)
 input int    InpSlippage        = 30;      // Slippage maks (poin)
 input int    InpMagic           = 777530;  // Magic TF30 (beda dari v2 777510) — JANGAN jalan bareng v2 di akun/chart yang sama
 input bool   InpUseNewsFilter   = false;   // Filter berita dimatikan sengaja
