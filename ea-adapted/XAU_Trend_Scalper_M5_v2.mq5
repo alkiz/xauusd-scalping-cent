@@ -44,8 +44,8 @@ input double InpRSIBuyLevel     = 45.0;    // Buy: RSI naik menembus 45 dari baw
 input double InpRSISellLevel    = 55.0;    // Sell: RSI turun menembus 55 dari atas
 input int    InpATRPeriod       = 14;      // ATR 14 (M5)
 input double InpATRMin          = 0.80;    // ATR min $0,80 — di bawah ini pasar mati
-input double InpATRMax          = 2.50;    // ATR max $2,50 — di atas ini pasar terlalu liar
-input double InpPullbackMax     = 1.50;    // Pullback: harga max $1,50 dari EMA 20 M5
+input double InpATRMax          = 4.00;    // ATR max $4,00 — di atas ini pasar terlalu liar (dulu $2,50, terlalu ketat di Des 2026)
+input double InpPullbackMax     = 5.00;    // Pullback: harga max $5,00 dari EMA 20 M5 (dulu $1,50 — terlalu ketat, 0 trade di backtest 2 Des)
 input int    InpMaxHoldBars     = 12;      // Max tahan 12 bar M5 = 60 menit
 input double InpBreakevenPts    = 300;     // Breakeven setelah profit $3,00 (0 = mati)
 
@@ -483,12 +483,13 @@ void TryEnterOnBar()
    double distToEMA = MathAbs(close1 - ema20_5[0]);
    if(distToEMA > InpPullbackMax) return;
 
-   // Konfirmasi arah: candle tutup kembali searah tren + RSI menembus level
+   // Konfirmasi arah: candle tutup kembali searah tren + RSI di zona searah & naik/turun
+   // (dulu wajib RSI menembus persis 45/55 di bar itu — terlalu ketat, 0 trade di backtest 2 Des)
    int dir = 0;
    if(trend == 1 && close1 > close2 && close1 > ema20_5[0] &&
-      rsi2[0] < InpRSIBuyLevel && rsi1[0] >= InpRSIBuyLevel) dir = 1;
+      rsi1[0] >= InpRSIBuyLevel && rsi1[0] <= 65.0 && rsi1[0] > rsi2[0]) dir = 1;
    if(trend == -1 && close1 < close2 && close1 < ema20_5[0] &&
-      rsi2[0] > InpRSISellLevel && rsi1[0] <= InpRSISellLevel) dir = -1;
+      rsi1[0] <= InpRSISellLevel && rsi1[0] >= 35.0 && rsi1[0] < rsi2[0]) dir = -1;
    if(dir == 0) return;
 
    // Spread check
