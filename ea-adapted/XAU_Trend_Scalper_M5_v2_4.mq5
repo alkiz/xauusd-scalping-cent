@@ -10,18 +10,18 @@
 //|  Modal: $100 AKUN STANDARD (dikonfirmasi ALKiZ 2 Des 15:04 WIB)     |
 //|  Lot tetap 0,01 Standard: $1 per $1 gerakan emas.                    |
 //|    SL $3  -> rugi $3,00  = 3% dari $100 (lot terkecil yang ada)      |
-//|    TP $6  -> untung $6,00 = 6% dari $100 (RR 1:2)                    |
+//|    TP $5  -> untung $5,00 = 5% dari $100 (RR 1:1,67)                 |
 //|  Batas rugi harian 6% = $6 (2x loss), max 3 trade/hari.              |
 //|  (Versi Cent $100 pakai lot 0,33 — lihat git history sebelum commit  |
 //|   penyesuaian Standard ini.)                                         |
 //|                                                                    |
-//|  ⚠️  BELUM DIKOMPILASI, BELUM DI-BACKTEST, BELUM DIUJI DEMO.      |
+//|  v2.4: TP $5, SL $3, max hold 24 jam, breakeven mati.             |
 //|  JANGAN PASANG DI AKUN REAL. Compile dulu (harus 0 errors),         |
 //|  backtest dulu, demo dulu 1-2 minggu.                               |
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.20"
+#property version   "2.40"
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -31,7 +31,7 @@ input string InpTradeSymbol      = "";      // Simbol: KOSONG = pakai simbol cha
 input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
-input double InpTPPoints        = 500;    // v2.4: TP $5,00     // TP $6,00 (point 0,01 -> 600 poin)
+input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
 input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
 input int    InpMaxTradesPerDay = 3;       // Max 3 trade per hari
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
@@ -40,23 +40,23 @@ input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 input int    InpEMA_Fast        = 20;      // EMA cepat
 input int    InpEMA_Slow        = 50;      // EMA lambat
 input int    InpRSIPeriod       = 14;      // RSI 14 (M5)
-input double InpRSIBuyLevel     = 45.0;    // Buy: RSI naik menembus 45 dari bawah
-input double InpRSISellLevel    = 55.0;    // Sell: RSI turun menembus 55 dari atas
+input double InpRSIBuyLevel     = 45.0;    // Buy: RSI >= 45 (dan <= 70) dan naik
+input double InpRSISellLevel    = 55.0;    // Sell: RSI <= 55 (dan >= 30) dan turun
 input int    InpATRPeriod       = 14;      // ATR 14 (M5)
-input double InpATRMin          = 0.0;     // TEST: ATR dimatikan    // ATR min $0,80 — di bawah ini pasar mati
-input double InpATRMax          = 100.0;   // TEST: ATR dimatikan    // ATR max $4,00 — di atas ini pasar terlalu liar (dulu $2,50, terlalu ketat di Des 2026)
-input double InpPullbackMax     = 100.0;   // TEST: pullback dimatikan    // Pullback: harga max $5,00 dari EMA 20 M5 (dulu $1,50 — terlalu ketat, 0 trade di backtest 2 Des)
+input double InpATRMin          = 0.0;     // ATR dimatikan sengaja (0 = tidak ada batas bawah)
+input double InpATRMax          = 100.0;   // ATR dimatikan sengaja (100 = tidak ada batas atas)
+input double InpPullbackMax     = 100.0;   // Pullback dimatikan sengaja (100 = tidak ada batas)
 input int    InpMaxHoldBars     = 288;     // v2.3: max tahan 288 bar M5 = 24 JAM (dulu 12 bar = 60 mnt) — permintaan ALKiZ, supaya tidak ditutup paksa sebelum TP/SL
-input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $4
+input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $5
 
 //--- Inputs: Sesi, spread, filter
-input int    InpStartHour       = 0;       // TEST: sesi dimatikan (0-24)      // Jam mulai sesi (JAM SERVER, ~15:00 WIB)
-input int    InpEndHour         = 24;      // TEST: sesi dimatikan      // Jam selesai sesi (JAM SERVER, ~23:00 WIB)
+input int    InpStartHour       = 0;       // Sesi 24 jam: mulai 00:00 jam server
+input int    InpEndHour         = 24;      // Sesi 24 jam: selesai 24:00 jam server
 input int    InpFridayCloseHour = 18;      // Jumat: tutup posisi & berhenti di jam ini
-input double InpMaxSpreadPts    = 100.0;   // TEST: spread max $1,00    // Spread maks (poin)
+input double InpMaxSpreadPts    = 100.0;   // Spread max $1,00 (100 poin)
 input int    InpSlippage        = 30;      // Slippage maks (poin)
 input int    InpMagic           = 777510;  // Magic number (sama seperti v1 — JANGAN jalan bareng v1)
-input bool   InpUseNewsFilter   = false;   // TEST: filter berita mati    // Filter berita USD berdampak tinggi
+input bool   InpUseNewsFilter   = false;   // Filter berita dimatikan sengaja
 input int    InpNewsMinsBefore  = 60;
 input int    InpNewsMinsAfter   = 120;
 input bool   InpCloseBeforeNews = true;
@@ -487,9 +487,9 @@ void TryEnterOnBar()
    // (dulu wajib RSI menembus persis 45/55 di bar itu — terlalu ketat, 0 trade di backtest 2 Des)
    int dir = 0;
    if(trend == 1 && close1 > close2 && close1 > ema20_5[0] &&
-      rsi1[0] >= 40.0 && rsi1[0] <= 70.0 && rsi1[0] > rsi2[0]) dir = 1;
+      rsi1[0] >= InpRSIBuyLevel && rsi1[0] <= 70.0 && rsi1[0] > rsi2[0]) dir = 1;
    if(trend == -1 && close1 < close2 && close1 < ema20_5[0] &&
-      rsi1[0] <= 60.0 && rsi1[0] >= 30.0 && rsi1[0] < rsi2[0]) dir = -1;
+      rsi1[0] <= InpRSISellLevel && rsi1[0] >= 30.0 && rsi1[0] < rsi2[0]) dir = -1;
    if(dir == 0) return;
 
    // Spread check
@@ -504,7 +504,7 @@ void TryEnterOnBar()
 }
 
 //+------------------------------------------------------------------+
-//| ExecuteTrade: SL $3 / TP $6, lot tetap                           |
+//| ExecuteTrade: SL $3 / TP $5, lot tetap                           |
 //+------------------------------------------------------------------+
 void ExecuteTrade(ENUM_ORDER_TYPE type, double price)
 {
