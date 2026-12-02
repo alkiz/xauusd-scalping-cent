@@ -25,6 +25,9 @@
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
+input string InpTradeSymbol      = "";      // Simbol: KOSONG = pakai simbol chart/tester otomatis
+                                             // (isi manual kalau nama emas di Valetax kamu bukan XAUUSD,
+                                             //  misal XAUUSD.vxc / GOLD / XAUUSDm)
 input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
@@ -83,10 +86,13 @@ int      dailyTradeCount = 0;
 //+------------------------------------------------------------------+
 int OnInit()
 {
-   TradeSymbol = "XAUUSD";
+   // Pakai simbol chart/tester kalau input kosong — ini perbaikan utama:
+   // nama emas di Valetax bisa XAUUSD, XAUUSD.vxc, GOLD, dsb.
+   // Versi lama hardcode "XAUUSD", jadi tester gagal kalau namanya beda.
+   TradeSymbol = (InpTradeSymbol == "") ? _Symbol : InpTradeSymbol;
    if(!SymbolInfoInteger(TradeSymbol, SYMBOL_EXIST))
    {
-      Print("Simbol XAUUSD tidak ditemukan. Isi manual di kode (TradeSymbol).");
+      Print("Simbol ", TradeSymbol, " tidak ditemukan. Cek nama emas di Market Watch (Ctrl+M).");
       return(INIT_FAILED);
    }
    if(!SymbolSelect(TradeSymbol, true))
