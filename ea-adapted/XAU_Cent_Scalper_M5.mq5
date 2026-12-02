@@ -288,8 +288,8 @@ double NormalizeLot(double lot)
 void SetFillMode(MqlTradeRequest &req)
 {
    uint fill = (uint)SymbolInfoInteger(TradeSymbol, SYMBOL_FILLING_MODE);
-   if(fill & SYMBOL_FILLING_FOK)      req.type_filling = ORDER_FILLING_FOK;
-   else if(fill & SYMBOL_FILLING_IOC) req.type_filling = ORDER_FILLING_IOC;
+   if((fill & SYMBOL_FILLING_FOK) != 0)      req.type_filling = ORDER_FILLING_FOK;
+   else if((fill & SYMBOL_FILLING_IOC) != 0) req.type_filling = ORDER_FILLING_IOC;
    else                               req.type_filling = ORDER_FILLING_RETURN;
 }
 
