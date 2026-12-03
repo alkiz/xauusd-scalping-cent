@@ -517,6 +517,8 @@ void ExecuteTrade(ENUM_ORDER_TYPE type, double price)
    // dari (SL minimum + 2x spread saat entry). Dengan SL $3 (300 poin) saat ini,
    // lantai ini (30 + 2x spread, biasanya ~130 poin) TIDAK mengubah trade sekarang;
    // ia hanya mencegah SL mengecil tanpa sadar di perubahan berikutnya.
+   double bid       = SymbolInfoDouble(TradeSymbol, SYMBOL_BID);
+   double ask       = SymbolInfoDouble(TradeSymbol, SYMBOL_ASK);
    double spreadPts = (ask - bid) / point;
    double slDist = InpSLPoints * point;
    double slMinDist = (InpMinSLPoints + 2.0 * spreadPts) * point;
