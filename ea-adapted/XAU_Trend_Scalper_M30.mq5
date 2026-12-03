@@ -32,6 +32,8 @@ input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (C
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
 input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
+input int    InpMinSLPoints     = 30;     // v2.5a: SL minimum 30 poin (dari oriokie)
+input double InpMinRR           = 1.5;    // v2.5a: R:R minimum 1,5 — TP dipaksa >= 1,5x SL efektif
 input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
 input int    InpMaxTradesPerDay = 5;       // Max 5 trade per hari — permintaan ALKiZ 2 Des 18:56 WIB
 input int    InpCooldownMins    = 30;      // Jeda setelah trade rugi 30 menit — permintaan ALKiZ 2 Des 18:56 WIB
