@@ -35,7 +35,7 @@ input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
 input int    InpMinSLPoints     = 30;     // v2.5a: SL minimum 30 poin (dari oriokie)
 input double InpMinRR           = 1.5;    // v2.5a: R:R minimum 1,5 — TP dipaksa >= 1,5x SL efektif
 input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 5;       // Max 5 trade per hari — permintaan ALKiZ 2 Des 18:56 WIB
+input int    InpMaxTradesPerDay = 15;      // Max 15 trade per hari — permintaan ALKiZ 3 Des 21:30 WIB
 input int    InpCooldownMins    = 30;      // Jeda setelah trade rugi 30 menit — permintaan ALKiZ 2 Des 18:56 WIB
 
 //--- Inputs: Tren & entry (strategi manual)

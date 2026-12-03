@@ -33,7 +33,7 @@ input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Stan
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
 input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
 input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 3;       // Max 3 trade per hari
+input int    InpMaxTradesPerDay = 15;      // Max 15 trade per hari — permintaan ALKiZ 3 Des 21:30 WIB
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 
 //--- Inputs: Tren & entry (strategi manual)
