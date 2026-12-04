@@ -11,7 +11,7 @@
 //|  Lot tetap 0,01 Standard: $1 per $1 gerakan emas.                    |
 //|    SL $3  -> rugi $3,00  = 3% dari $100 (lot terkecil yang ada)      |
 //|    TP $5  -> untung $5,00 = 5% dari $100 (RR 1:1,67)                 |
-//|  Batas rugi harian 6% = $6 (2x loss), max 3 trade/hari.              |
+//|  Batas rugi harian 6% = $6 (2x loss), max 15 trade/hari.              |
 //|  (Versi Cent $100 pakai lot 0,33 — lihat git history sebelum commit  |
 //|   penyesuaian Standard ini.)                                         |
 //|                                                                    |
@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.40"
+#property version   "2.41"
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -157,7 +157,7 @@ void OnDeinit(const int reason)
 }
 
 //+------------------------------------------------------------------+
-//| Batas harian: rugi 3% ($3) dan max 3 trade/hari                  |
+//| Batas harian: rugi 6% ($6) dan max 15 trade/hari                  |
 //+------------------------------------------------------------------+
 void CheckDailyReset()
 {
