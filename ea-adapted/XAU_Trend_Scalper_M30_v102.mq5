@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "1.03"
+#property version   "1.10"
 #property description "Trend scalper M30-H1 intraday, modal $100 - H1 EMA trend, M30 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -30,13 +30,14 @@ input string InpTradeSymbol      = "";      // Simbol: KOSONG = pakai simbol cha
                                              //  misal XAUUSD.vxc / GOLD / XAUUSDm)
 input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
-input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
-input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
+input double InpSLPoints        = 600;     // PERBAIKAN 4 Des: SL $6,00 — SL $3 terlalu rapat untuk M30 (noise), sering kena SL sebelum TP
+input double InpTPPoints        = 900;    // PERBAIKAN 4 Des: TP $9,00 (RR 1:1,5 — 1,5x SL $6)
 input int    InpMinSLPoints     = 30;     // v2.5a: SL minimum 30 poin (dari oriokie)
 input double InpMinRR           = 1.5;    // v2.5a: R:R minimum 1,5 — TP dipaksa >= 1,5x SL efektif
-input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 15;      // Max 15 trade per hari — permintaan ALKiZ 3 Des 21:30 WIB
-input int    InpCooldownMins    = 30;      // Jeda setelah trade rugi 30 menit — permintaan ALKiZ 2 Des 18:56 WIB
+input double InpMaxDailyLossPct = 6.0;
+input double InpMaxTotalLossPct = 12.0;  // PERBAIKAN 4 Des: batas rugi TOTAL 12% dari saldo awal ($100 -> berhenti di $88) — tanpa ini, rugi 6%/hari bisa berulang sampai -$97,83 seperti backtest TF30     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
+input int    InpMaxTradesPerDay = 5;       // PERBAIKAN 4 Des: max 5 trade/hari
+input int    InpCooldownMins    = 60;      // PERBAIKAN 4 Des: jeda setelah rugi 60 menit
 
 //--- Inputs: Tren & entry (strategi manual)
 input int    InpEMA_Fast        = 20;      // EMA cepat
@@ -52,8 +53,8 @@ input int    InpMaxHoldBars     = 48;      // TF30: max tahan 48 bar M30 = 24 JA
 input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $5
 
 //--- Inputs: Sesi, spread, filter
-input int    InpStartHour       = 0;       // Sesi 24 jam: mulai 00:00 jam server
-input int    InpEndHour         = 24;      // Sesi 24 jam: selesai 24:00 jam server
+input int    InpStartHour       = 8;       // PERBAIKAN 4 Des: sesi 08:00-20:00 jam server (London+New York) — hindari Asia 00-08 yang sideways/chop
+input int    InpEndHour         = 20;      // PERBAIKAN 4 Des: selesai 20:00 jam server
 input int    InpFridayCloseHour = 18;      // Jumat: tutup posisi & berhenti di jam ini
 input double InpMaxSpreadPts    = 100.0;   // Spread max $1,00 (100 poin) — naik dari $0,35, ikut saran Momo 2 Des 19:48 WIB (spread demo Valetax ~$0,50-$1,00)
 input int    InpSlippage        = 30;      // Slippage maks (poin)
@@ -82,6 +83,8 @@ double   dailyStartBalance = 0;
 int      dailyStartDay = -1;
 bool     dailyLossHit = false;
 int      dailyTradeCount = 0;
+double   totalStartBalance = 0;
+bool     totalLossHit = false;
 
 //+------------------------------------------------------------------+
 //| OnInit                                                           |
@@ -170,6 +173,7 @@ void CheckDailyReset()
       dailyStartDay = dt.day_of_year;
       dailyLossHit = false;
       dailyTradeCount = 0;
+      if(totalStartBalance <= 0) totalStartBalance = dailyStartBalance;
       Print("Reset tracker harian. Saldo awal: ", DoubleToString(dailyStartBalance, 2));
    }
 }
@@ -184,6 +188,25 @@ bool IsDailyLossLimitHit()
    {
       dailyLossHit = true;
       Print("BATAS RUGI HARIAN KENA: ", DoubleToString(lossPercent, 2), "%. Berhenti trading hari ini.");
+      return true;
+   }
+   return false;
+}
+
+
+//+------------------------------------------------------------------+
+//| PERBAIKAN 4 Des: batas rugi TOTAL (kill switch)                  |
+//+------------------------------------------------------------------+
+bool IsTotalLossLimitHit()
+{
+   if(totalLossHit) return true;
+   if(totalStartBalance <= 0) return false;
+   double equity = AccountInfoDouble(ACCOUNT_EQUITY);
+   double lossPercent = ((totalStartBalance - equity) / totalStartBalance) * 100.0;
+   if(lossPercent >= InpMaxTotalLossPct)
+   {
+      totalLossHit = true;
+      Print("BATAS RUGI TOTAL KENA: ", DoubleToString(lossPercent, 2), "%. Berhenti trading sampai EA dilepas-pasang ulang.");
       return true;
    }
    return false;
@@ -368,6 +391,11 @@ void OnTick()
    if(IsDailyLossLimitHit())
    {
       if(glTicket != 0) CloseAllOwnPositions("batas rugi harian");
+      return;
+   }
+   if(IsTotalLossLimitHit())
+   {
+      if(glTicket != 0) CloseAllOwnPositions("batas rugi total");
       return;
    }
    if(dailyTradeCount >= InpMaxTradesPerDay && glTicket == 0) return;

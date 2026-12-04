@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.41"
+#property version   "2.50"
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -32,8 +32,9 @@ input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (C
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
 input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
-input double InpMaxDailyLossPct = 6.0;     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 15;      // Max 15 trade per hari — permintaan ALKiZ 3 Des 21:30 WIB
+input double InpMaxDailyLossPct = 6.0;
+input double InpMaxTotalLossPct = 12.0;  // PERBAIKAN 4 Des: batas rugi TOTAL 12% dari saldo awal ($100 -> berhenti di $88) — tanpa ini, rugi 6%/hari bisa berulang sampai -$97,83 seperti backtest TF30     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
+input int    InpMaxTradesPerDay = 5;       // PERBAIKAN 4 Des: max 5 trade/hari — 15 trade/hari mempercepat rugi saat EA kalah (backtest TF30 PF 0,48, -$97,83)
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 
 //--- Inputs: Tren & entry (strategi manual)
@@ -50,8 +51,8 @@ input int    InpMaxHoldBars     = 288;     // v2.3: max tahan 288 bar M5 = 24 JA
 input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $5
 
 //--- Inputs: Sesi, spread, filter
-input int    InpStartHour       = 0;       // Sesi 24 jam: mulai 00:00 jam server
-input int    InpEndHour         = 24;      // Sesi 24 jam: selesai 24:00 jam server
+input int    InpStartHour       = 8;       // PERBAIKAN 4 Des: sesi 08:00-20:00 jam server (London+New York) — hindari Asia 00-08 yang sideways/chop
+input int    InpEndHour         = 20;      // PERBAIKAN 4 Des: selesai 20:00 jam server
 input int    InpFridayCloseHour = 18;      // Jumat: tutup posisi & berhenti di jam ini
 input double InpMaxSpreadPts    = 100.0;   // Spread max $1,00 (100 poin)
 input int    InpSlippage        = 30;      // Slippage maks (poin)
@@ -80,6 +81,8 @@ double   dailyStartBalance = 0;
 int      dailyStartDay = -1;
 bool     dailyLossHit = false;
 int      dailyTradeCount = 0;
+double   totalStartBalance = 0;
+bool     totalLossHit = false;
 
 //+------------------------------------------------------------------+
 //| OnInit                                                           |
@@ -168,6 +171,7 @@ void CheckDailyReset()
       dailyStartDay = dt.day_of_year;
       dailyLossHit = false;
       dailyTradeCount = 0;
+      if(totalStartBalance <= 0) totalStartBalance = dailyStartBalance;
       Print("Reset tracker harian. Saldo awal: ", DoubleToString(dailyStartBalance, 2));
    }
 }
@@ -182,6 +186,25 @@ bool IsDailyLossLimitHit()
    {
       dailyLossHit = true;
       Print("BATAS RUGI HARIAN KENA: ", DoubleToString(lossPercent, 2), "%. Berhenti trading hari ini.");
+      return true;
+   }
+   return false;
+}
+
+
+//+------------------------------------------------------------------+
+//| PERBAIKAN 4 Des: batas rugi TOTAL (kill switch)                  |
+//+------------------------------------------------------------------+
+bool IsTotalLossLimitHit()
+{
+   if(totalLossHit) return true;
+   if(totalStartBalance <= 0) return false;
+   double equity = AccountInfoDouble(ACCOUNT_EQUITY);
+   double lossPercent = ((totalStartBalance - equity) / totalStartBalance) * 100.0;
+   if(lossPercent >= InpMaxTotalLossPct)
+   {
+      totalLossHit = true;
+      Print("BATAS RUGI TOTAL KENA: ", DoubleToString(lossPercent, 2), "%. Berhenti trading sampai EA dilepas-pasang ulang.");
       return true;
    }
    return false;
@@ -366,6 +389,11 @@ void OnTick()
    if(IsDailyLossLimitHit())
    {
       if(glTicket != 0) CloseAllOwnPositions("batas rugi harian");
+      return;
+   }
+   if(IsTotalLossLimitHit())
+   {
+      if(glTicket != 0) CloseAllOwnPositions("batas rugi total");
       return;
    }
    if(dailyTradeCount >= InpMaxTradesPerDay && glTicket == 0) return;
