@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//|                                   XAU_Trend_Scalper_M5_v2.mq5      |
+//|                                   XAU_Trend_Scalper_M5_v2_50.mq5      |
 //|  TEKNIK BARU untuk modal $100 — TREND-FOLLOWING (bukan mean-reversion)|
 //|                                                                    |
 //|  Berbeda dari v1 (XAU_Cent_Scalper_M5.mq5):                         |
