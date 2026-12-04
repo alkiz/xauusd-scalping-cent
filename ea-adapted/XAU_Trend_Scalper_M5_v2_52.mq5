@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.51"
+#property version   "2.52"
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -34,7 +34,7 @@ input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin).
 input double InpTPPoints        = 600;    // v2.51: TP $6,00 KEMBALI ke setting terbukti backtest +$182,43 (TP $5 di v2.50 kalah -$12,27)
 input double InpMaxDailyLossPct = 6.0;
 input double InpMaxTotalLossPct = 12.0;  // PERBAIKAN 4 Des: batas rugi TOTAL 12% dari saldo awal ($100 -> berhenti di $88) — tanpa ini, rugi 6%/hari bisa berulang sampai -$97,83 seperti backtest TF30     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 3;       // v2.51: max 3 trade/hari KEMBALI ke setting terbukti backtest +$182,43
+input int    InpMaxTradesPerDay = 5;       // v2.52: max 5 trade/hari — ALKiZ setuju ikut turun dari 15 ke 5 (4 Des 08:27 WIB), BUKAN 3
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 
 //--- Inputs: Tren & entry (strategi manual)
