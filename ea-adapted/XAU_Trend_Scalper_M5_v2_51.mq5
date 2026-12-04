@@ -21,7 +21,7 @@
 //+------------------------------------------------------------------+
 #property strict
 #property copyright "Adaptation (c) 2026 alkiz (MIT). Based on manual M5-M15 strategy in this repo."
-#property version   "2.50"
+#property version   "2.51"
 #property description "Trend scalper M5-M15, modal $100 - M15 EMA trend, M5 pullback EMA20 + RSI14. DEMO DULU."
 
 //--- Inputs: Modal & risiko ($100)
@@ -31,10 +31,10 @@ input string InpTradeSymbol      = "";      // Simbol: KOSONG = pakai simbol cha
 input double InpFixedLot        = 0.01;    // Lot TETAP Standard $100 = 0,01. (Cent $100 = 0,33.)
 input double InpRiskPct         = 3.0;     // Risiko per trade 3% (0,01 lot Standard x SL $3)
 input double InpSLPoints        = 300;     // SL $3,00 (point 0,01 -> 300 poin). UBAH kalau digit beda!
-input double InpTPPoints        = 500;    // TP $5,00 (point 0,01 -> 500 poin)
+input double InpTPPoints        = 600;    // v2.51: TP $6,00 KEMBALI ke setting terbukti backtest +$182,43 (TP $5 di v2.50 kalah -$12,27)
 input double InpMaxDailyLossPct = 6.0;
 input double InpMaxTotalLossPct = 12.0;  // PERBAIKAN 4 Des: batas rugi TOTAL 12% dari saldo awal ($100 -> berhenti di $88) — tanpa ini, rugi 6%/hari bisa berulang sampai -$97,83 seperti backtest TF30     // Batas rugi harian 6% = $6,00 di modal $100 (2x loss)
-input int    InpMaxTradesPerDay = 5;       // PERBAIKAN 4 Des: max 5 trade/hari — 15 trade/hari mempercepat rugi saat EA kalah (backtest TF30 PF 0,48, -$97,83)
+input int    InpMaxTradesPerDay = 3;       // v2.51: max 3 trade/hari KEMBALI ke setting terbukti backtest +$182,43
 input int    InpCooldownMins    = 60;      // Jeda setelah trade rugi (menit)
 
 //--- Inputs: Tren & entry (strategi manual)
@@ -51,8 +51,8 @@ input int    InpMaxHoldBars     = 288;     // v2.3: max tahan 288 bar M5 = 24 JA
 input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $5
 
 //--- Inputs: Sesi, spread, filter
-input int    InpStartHour       = 8;       // PERBAIKAN 4 Des: sesi 08:00-20:00 jam server (London+New York) — hindari Asia 00-08 yang sideways/chop
-input int    InpEndHour         = 20;      // PERBAIKAN 4 Des: selesai 20:00 jam server
+input int    InpStartHour       = 0;       // v2.51: sesi 24 jam KEMBALI — sesi 08-20 di v2.50 memangkas trade jadi cuma 26 dan kalah
+input int    InpEndHour         = 24;      // v2.51: selesai 24:00 jam server
 input int    InpFridayCloseHour = 18;      // Jumat: tutup posisi & berhenti di jam ini
 input double InpMaxSpreadPts    = 100.0;   // Spread max $1,00 (100 poin)
 input int    InpSlippage        = 30;      // Slippage maks (poin)
