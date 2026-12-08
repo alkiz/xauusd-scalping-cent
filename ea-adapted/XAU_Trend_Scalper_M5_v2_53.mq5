@@ -10,7 +10,7 @@
 //|  Modal: $100 AKUN STANDARD (dikonfirmasi ALKiZ 2 Des 15:04 WIB)     |
 //|  Lot tetap 0,01 Standard: $1 per $1 gerakan emas.                    |
 //|    SL $3  -> rugi $3,00  = 3% dari $100 (lot terkecil yang ada)      |
-//|    TP $6  -> untung $6,00 = 6% dari $100 (RR 1:2)                    |
+//|    TP $5  -> untung $5,00 = 5% dari $100 (RR 1:1,67)                 |
 //|  Batas rugi harian 6% = $6 (2x loss), max 3 trade/hari.               |
 //|  (Versi Cent $100 pakai lot 0,33 — lihat git history sebelum commit  |
 //|   penyesuaian Standard ini.)                                         |
@@ -48,7 +48,7 @@ input double InpATRMin          = 0.0;     // ATR dimatikan sengaja (0 = tidak a
 input double InpATRMax          = 100.0;   // ATR dimatikan sengaja (100 = tidak ada batas atas)
 input double InpPullbackMax     = 100.0;   // Pullback dimatikan sengaja (100 = tidak ada batas)
 input int    InpMaxHoldBars     = 288;     // v2.3: max tahan 288 bar M5 = 24 JAM (dulu 12 bar = 60 mnt) — permintaan ALKiZ, supaya tidak ditutup paksa sebelum TP/SL
-input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $6
+input double InpBreakevenPts    = 0;       // v2.3: breakeven DIMATIKAN (0) — supaya posisi tidak ketutup di entry padahal menuju TP $5
 
 //--- Inputs: Sesi, spread, filter
 input int    InpStartHour       = 0;       // v2.51: sesi 24 jam KEMBALI — sesi 08-20 di v2.50 memangkas trade jadi cuma 26 dan kalah
@@ -532,7 +532,7 @@ void TryEnterOnBar()
 }
 
 //+------------------------------------------------------------------+
-//| ExecuteTrade: SL $3 / TP $6, lot tetap                           |
+//| ExecuteTrade: SL $3 / TP $5, lot tetap                           |
 //+------------------------------------------------------------------+
 void ExecuteTrade(ENUM_ORDER_TYPE type, double price)
 {
