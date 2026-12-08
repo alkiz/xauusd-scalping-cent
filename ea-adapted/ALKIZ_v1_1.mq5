@@ -11,7 +11,7 @@
 //|  Lot tetap 0,01 Standard: $1 per $1 gerakan emas.                    |
 //|    SL $3  -> rugi $3,00  = 3% dari $100 (lot terkecil yang ada)      |
 //|    TP $5  -> untung $5,00 = 5% dari $100 (RR 1:1,67)                 |
-//|  Batas rugi harian 6% = $6 (2x loss), max 3 trade/hari.               |
+//|  v1.1: batas rugi harian DIMATIKAN, trade TANPA BATAS, cooldown 0.     |
 //|  (Versi Cent $100 pakai lot 0,33 — lihat git history sebelum commit  |
 //|   penyesuaian Standard ini.)                                         |
 //|                                                                    |
@@ -160,7 +160,7 @@ void OnDeinit(const int reason)
 }
 
 //+------------------------------------------------------------------+
-//| Batas harian: rugi 6% ($6) dan max 3 trade/hari                   |
+//| Tracker harian (v1.1: batas rugi harian dimatikan, fungsi ini hanya  |
 //+------------------------------------------------------------------+
 void CheckDailyReset()
 {
